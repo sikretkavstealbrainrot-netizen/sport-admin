@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fitness PRO · Админ-панель</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#121316; --surface:#1c1e22; --surface-2:#24262b; --surface-3:#2c2f35;
+    --border:#34373d; --text:#f4f3ef; --text-dim:#93969e;
+    --accent:#ff5a36; --accent-dim:rgba(255,90,54,.14); --accent-2:#ffc53d;
+    --good:#4ade80; --bad:#ff5c5c; --radius-lg:20px; --radius-md:14px; --radius-sm:10px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;font-size:14px;line-height:1.45;}
+  h1,h2,h3{font-family:'Oswald',system-ui,sans-serif;text-transform:uppercase;letter-spacing:.02em;font-weight:600;}
+  .hidden{display:none !important;}
+  input,textarea,button,select{font-family:inherit;color:inherit;}
+
+  .gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .gate-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:30px;max-width:340px;width:100%;text-align:center;}
+  .gate-box h1{font-size:1.3rem;margin-bottom:6px;}
+  .gate-box p{color:var(--text-dim);font-size:.85rem;margin-bottom:20px;}
+  .gate-box input{width:100%;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;font-size:.95rem;margin-bottom:12px;}
+  .gate-box button{width:100%;background:var(--accent);color:#fff;border:none;padding:13px;border-radius:var(--radius-sm);font-weight:600;cursor:pointer;}
+  .gate-err{color:var(--bad);font-size:.82rem;min-height:1.2em;margin-top:8px;}
+
+  .shell{max-width:920px;margin:0 auto;padding:22px 18px 60px;}
+  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px;}
+  header h1{font-size:1.2rem;}
+  header .sub{color:var(--text-dim);font-size:.78rem;}
+  .logout-link{color:var(--text-dim);font-size:.8rem;cursor:pointer;text-decoration:underline;background:none;border:none;}
+
+  .tabs{display:flex;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:5px;margin-bottom:20px;max-width:460px;}
+  .tabs button{flex:1;background:none;border:none;color:var(--text-dim);padding:9px 4px;border-radius:999px;font-family:'Oswald';font-size:.75rem;text-transform:uppercase;letter-spacing:.03em;cursor:pointer;}
+  .tabs button.active{background:var(--accent);color:#fff;}
+
+  .filter-row{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+  .filter-row button{background:var(--surface-2);border:1px solid var(--border);color:var(--text-dim);padding:7px 14px;border-radius:999px;font-size:.75rem;cursor:pointer;}
+  .filter-row button.active{background:var(--accent-dim);color:var(--accent);border-color:var(--accent);}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:16px;margin-bottom:12px;}
+  .card .meta{display:flex;justify-content:space-between;gap:10px;color:var(--text-dim);font-size:.75rem;margin-bottom:8px;flex-wrap:wrap;}
+  .card .meta b{color:var(--text);}
+  .status-chip{font-size:.65rem;padding:3px 10px;border-radius:999px;background:var(--surface-3);color:var(--text-dim);text-transform:uppercase;white-space:nowrap;}
+  .status-chip.answered{background:var(--accent-dim);color:var(--accent);}
+  .card .msg{font-size:.9rem;white-space:pre-wrap;margin-bottom:8px;}
+  .card img.attach{max-width:140px;border-radius:10px;border:1px solid var(--border);display:block;margin-bottom:10px;}
+  .reply-box{margin-top:8px;}
+  .reply-box textarea{width:100%;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-size:.85rem;resize:vertical;margin-bottom:8px;}
+  .reply-box button{background:var(--accent);color:#fff;border:none;padding:9px 16px;border-radius:var(--radius-sm);font-size:.82rem;font-weight:600;cursor:pointer;}
+  .existing-reply{background:var(--accent-dim);border-left:3px solid var(--accent);border-radius:10px;padding:10px 12px;font-size:.85rem;margin-top:8px;}
+  .existing-reply .meta{color:var(--accent);margin-bottom:4px;}
+
+  table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;}
+  th,td{padding:10px 12px;text-align:left;font-size:.82rem;border-bottom:1px solid var(--border);}
+  th{color:var(--text-dim);text-transform:uppercase;font-size:.7rem;letter-spacing:.03em;background:var(--surface-2);}
+  tr:last-child td{border-bottom:none;}
+  .empty-state{color:var(--text-dim);font-size:.85rem;text-align:center;padding:26px;background:var(--surface-2);border-radius:var(--radius-md);border:1px dashed var(--border);}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(10px);background:var(--surface-3);border:1px solid var(--border);padding:11px 18px;border-radius:999px;font-size:.83rem;opacity:0;transition:.25s;pointer-events:none;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<div id="gate" class="gate">
+  <div class="gate-box">
+    <h1>Fitness PRO · Admin</h1>
+    <p>Введите пароль администратора, чтобы открыть панель</p>
+    <input type="password" id="adminPasswordInput" placeholder="Пароль">
+    <button id="gateBtn">Войти</button>
+    <div class="gate-err" id="gateErr"></div>
+  </div>
+</div>
+
+<div id="app" class="shell hidden">
+  <header>
+    <div>
+      <h1>Админ-панель</h1>
+      <div class="sub">Fitness PRO · обращения, идеи и пользователи</div>
+    </div>
+    <button class="logout-link" id="adminLogoutBtn">Выйти из панели</button>
+  </header>
+
+  <div class="tabs">
+    <button data-tab="tickets" class="active">Обращения</button>
+    <button data-tab="ideas">Идеи</button>
+    <button data-tab="users">Пользователи</button>
+  </div>
+
+  <div id="tabTickets">
+    <div class="filter-row">
+      <button data-filter="all" class="active">Все</button>
+      <button data-filter="open">Открытые</button>
+      <button data-filter="answered">Отвеченные</button>
+    </div>
+    <div id="ticketsList"></div>
+  </div>
+
+  <div id="tabIdeas" class="hidden">
+    <div id="ideasList"></div>
+  </div>
+
+  <div id="tabUsers" class="hidden">
+    <div id="usersTableWrap"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script type="module">
+    // ==================== НАСТРОЙКА ====================
+    // Пароль для входа в админ-панель. Обязательно смените перед публикацией!
+    const ADMIN_PASSWORD = "changeme123";
+
+    // Тот же проект Firebase, что и в основном приложении.
+    const firebaseConfig = {
+        apiKey: "AIzaSyDROA4m2O6i66mtWESRRWfrYeWdOtLdlxs",
+        authDomain: "workaut-f3637.firebaseapp.com",
+        databaseURL: "https://workaut-f3637-default-rtdb.firebaseio.com",
+        projectId: "workaut-f3637",
+        storageBucket: "workaut-f3637.firebasestorage.app",
+        messagingSenderId: "957755819219",
+        appId: "1:957755819219:web:12ce432baa67e6c7e38026"
+    };
+    // ========================================================================
+    // ВАЖНО: если правила Realtime Database открыты (.read/.write: true), эта
+    // парольная защита — лишь ширма в интерфейсе, а не настоящая безопасность:
+    // любой человек с адресом databaseURL может читать/писать базу напрямую.
+    // Для реальной защиты нужно использовать Firebase Auth + правила доступа,
+    // ограничивающие чтение supportTickets/ideas/users отдельной ролью admin.
+    // ========================================================================
+
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+    import { getDatabase, ref, get, set, onValue } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js';
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const gate = document.getElementById('gate');
+    const appEl = document.getElementById('app');
+    const adminPasswordInput = document.getElementById('adminPasswordInput');
+    const gateBtn = document.getElementById('gateBtn');
+    const gateErr = document.getElementById('gateErr');
+    const adminLogoutBtn = document.getElementById('adminLogoutBtn');
+    const toastEl = document.getElementById('toast');
+
+    const tabs = document.querySelectorAll('.tabs button');
+    const tabTickets = document.getElementById('tabTickets');
+    const tabIdeas = document.getElementById('tabIdeas');
+    const tabUsers = document.getElementById('tabUsers');
+    const ticketsList = document.getElementById('ticketsList');
+    const ideasList = document.getElementById('ideasList');
+    const usersTableWrap = document.getElementById('usersTableWrap');
+    const filterBtns = document.querySelectorAll('.filter-row button');
+
+    let currentFilter = 'all';
+    let ticketsCache = [];
+
+    function showToast(msg){ toastEl.textContent = msg; toastEl.className = 'toast show'; setTimeout(()=>toastEl.classList.remove('show'), 2200); }
+    function escapeHtml(s){ if(!s) return ''; return String(s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+
+    // ==================== ВХОД ====================
+    gateBtn.onclick = () => {
+        if(adminPasswordInput.value === ADMIN_PASSWORD){
+            sessionStorage.setItem('fpro_admin_ok', '1');
+            openApp();
+        } else {
+            gateErr.textContent = 'Неверный пароль';
+        }
+    };
+    adminPasswordInput.addEventListener('keydown', e => { if(e.key === 'Enter') gateBtn.click(); });
+    adminLogoutBtn.onclick = () => { sessionStorage.removeItem('fpro_admin_ok'); location.reload(); };
+
+    function openApp(){
+        gate.classList.add('hidden');
+        appEl.classList.remove('hidden');
+        subscribeAll();
+    }
+    if(sessionStorage.getItem('fpro_admin_ok') === '1') openApp();
+
+    // ==================== ВКЛАДКИ ====================
+    tabs.forEach(btn => btn.onclick = () => {
+        tabs.forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        tabTickets.classList.add('hidden'); tabIdeas.classList.add('hidden'); tabUsers.classList.add('hidden');
+        if(btn.dataset.tab === 'tickets') tabTickets.classList.remove('hidden');
+        if(btn.dataset.tab === 'ideas') tabIdeas.classList.remove('hidden');
+        if(btn.dataset.tab === 'users') tabUsers.classList.remove('hidden');
+    });
+    filterBtns.forEach(btn => btn.onclick = () => {
+        filterBtns.forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderTickets();
+    });
+
+    // ==================== ДАННЫЕ ====================
+    function subscribeAll(){
+        onValue(ref(db, 'supportTickets'), snap => {
+            const val = snap.val() || {};
+            ticketsCache = Object.entries(val).map(([id, v]) => ({ id, ...v })).sort((a,b)=>b.createdAt - a.createdAt);
+            renderTickets();
+        });
+        onValue(ref(db, 'ideas'), snap => {
+            const val = snap.val() || {};
+            const ideas = Object.entries(val).map(([id, v]) => ({ id, ...v })).sort((a,b)=>b.createdAt - a.createdAt);
+            renderIdeas(ideas);
+        });
+        onValue(ref(db, 'users'), snap => {
+            const val = snap.val() || {};
+            renderUsers(val);
+        });
+    }
+
+    function renderTickets(){
+        let items = ticketsCache;
+        if(currentFilter === 'open') items = items.filter(t => !t.adminReply);
+        if(currentFilter === 'answered') items = items.filter(t => !!t.adminReply);
+        if(!items.length){ ticketsList.innerHTML = '<div class="empty-state">Обращений нет</div>'; return; }
+        ticketsList.innerHTML = items.map(t => `
+            <div class="card" data-id="${t.id}">
+                <div class="meta">
+                    <span>Пользователь: <b>${escapeHtml(t.username)}</b> · ${new Date(t.createdAt).toLocaleString()}</span>
+                    <span class="status-chip ${t.adminReply ? 'answered' : ''}">${t.adminReply ? 'Отвечено' : 'Открыто'}</span>
+                </div>
+                <div class="msg">${escapeHtml(t.message)}</div>
+                ${t.attachment ? `<img class="attach" src="${t.attachment}">` : ''}
+                ${t.adminReply ? `<div class="existing-reply"><div class="meta">Текущий ответ · ${t.repliedAt ? new Date(t.repliedAt).toLocaleString() : ''}</div>${escapeHtml(t.adminReply)}</div>` : ''}
+                <div class="reply-box">
+                    <textarea rows="2" placeholder="Написать ответ пользователю…" class="reply-input">${t.adminReply ? escapeHtml(t.adminReply) : ''}</textarea>
+                    <button class="reply-btn" data-id="${t.id}">Отправить ответ</button>
+                </div>
+            </div>`).join('');
+        ticketsList.querySelectorAll('.reply-btn').forEach(btn => btn.addEventListener('click', async () => {
+            const card = btn.closest('.card');
+            const text = card.querySelector('.reply-input').value.trim();
+            if(!text){ showToast('Введите текст ответа'); return; }
+            btn.disabled = true;
+            try {
+                await set(ref(db, `supportTickets/${btn.dataset.id}/adminReply`), text);
+                await set(ref(db, `supportTickets/${btn.dataset.id}/repliedAt`), Date.now());
+                await set(ref(db, `supportTickets/${btn.dataset.id}/status`), 'answered');
+                showToast('Ответ отправлен');
+            } catch(e){ console.error(e); showToast('Ошибка: ' + e.message); }
+            finally { btn.disabled = false; }
+        }));
+    }
+
+    function renderIdeas(items){
+        if(!items.length){ ideasList.innerHTML = '<div class="empty-state">Идей пока нет</div>'; return; }
+        ideasList.innerHTML = items.map(idea => `
+            <div class="card">
+                <div class="meta"><span>Пользователь: <b>${escapeHtml(idea.username)}</b> · ${new Date(idea.createdAt).toLocaleString()}</span></div>
+                <div class="msg">${escapeHtml(idea.message)}</div>
+                ${idea.attachment ? `<img class="attach" src="${idea.attachment}">` : ''}
+            </div>`).join('');
+    }
+
+    function renderUsers(usersObj){
+        const rows = Object.values(usersObj || {});
+        if(!rows.length){ usersTableWrap.innerHTML = '<div class="empty-state">Пользователей пока нет</div>'; return; }
+        rows.sort((a,b) => (b.created||0) - (a.created||0));
+        usersTableWrap.innerHTML = `
+            <table>
+                <thead><tr><th>Логин</th><th>Тренировок</th><th>Замеров</th><th>Групп мышц</th><th>Регистрация</th></tr></thead>
+                <tbody>
+                    ${rows.map(u => `
+                        <tr>
+                            <td>${escapeHtml(u.username || '—')}</td>
+                            <td>${(u.workouts||[]).length}</td>
+                            <td>${(u.bodyMeasures||[]).length}</td>
+                            <td>${(u.muscleGroups||[]).length}</td>
+                            <td>${u.created ? new Date(u.created).toLocaleDateString() : '—'}</td>
+                        </tr>`).join('')}
+                </tbody>
+            </table>`;
+    }
+</script>
+</body>
+</html>
